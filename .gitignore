@@ -37,3 +37,9 @@ data/runtime/
 
 # Generated evaluation output; the reviewed gold set remains tracked.
 data/benchmark/eval_results*.json
+
+# Internal working research and benchmark artifacts
+docs/research/
+docs/benchmark/
+docs/local/
+docs/qualification/

@@ -14,8 +14,8 @@ flowchart LR
     Dense --> Retrieve[Ordered retrieval]
     Lexical --> Retrieve
     Retrieve --> Context[Context with bounded page continuations]
-    Context --> LLM[Ollama JSON generation]
-    LLM --> Validate[Schema and citation ID validation]
+    Context --> LLM[Gemini JSON generation]
+    LLM --> Validate[Schema, citation ID & claim verification]
     Validate --> API[HTTP answer or refusal]
 ```
 
@@ -46,10 +46,7 @@ lists. The default is five primary chunks. Up to two adjacent chunks are added
 when a bullet list continues onto the next PDF page. Retrieval metrics score the
 original candidates; generation sees the expanded context.
 
-The Vietnamese prompt, `qwen3.5:9b-q4_K_M`, `qwen3-embedding:0.6b`, temperature 0,
-8,192-token context, disabled reasoning and 768-token output limit retain the
-qualified baseline settings. Estimated headings are excluded from prompt labels.
-The model must return JSON containing an answer, citation IDs and a refusal flag.
+The Vietnamese prompt, `gemini-3.5-flash-lite` (via `GEMINI_API_KEY`), `qwen3-embedding:0.6b` (via local Ollama), temperature `0.0`, 8,192-token context budget, and 768-token output limit define the default production configuration. Estimated headings are excluded from prompt labels. The model must return JSON containing an answer, citation IDs, and a refusal flag, followed by `ClaimVerifier` grounding checks.
 
 Schema errors, invented citation IDs, empty answers or missing citations become
 operational errors. A refusal has no citations. Validation proves that IDs came

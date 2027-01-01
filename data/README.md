@@ -2,10 +2,11 @@
 
 | Location | Purpose | Versioned? |
 | --- | --- | --- |
-| `raw/sotaysvk67.pdf` | Operator-supplied UTC K67 source handbook | Yes, in Git; excluded from wheel/sdist |
+| `raw/sotaysvk67.pdf` | Operator-supplied UTC K67 source handbook (copyright UTC; reference use only) | Yes, in Git; excluded from wheel/sdist |
 | `benchmark/evaluation_set.json` | Reviewed 25-question gold benchmark, including Vietnamese questions/answers | Yes, in Git; excluded from wheel/sdist |
+| `benchmark/ingestion_gold.json` | Reviewed page-level gold annotations for ingestion verification | Yes, in Git; excluded from wheel/sdist |
 | `chroma/` | Local vectors, collections and active-generation manifests | No |
-| `runtime/` | Logs, process state, raw evaluation, snapshots and archived audit/research material | No |
+| `runtime/` | Logs, process state, raw evaluation, snapshots and archived audit material | No |
 
 The owner confirmed permission to retain and redistribute the K67 PDF on
 2026-10-14. The supplied file's SHA-256 is

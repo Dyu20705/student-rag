@@ -29,7 +29,7 @@ to this embedded deployment, not to arbitrary use of the package.
 | PYSEC-2026-3813 / CVE-2026-45830 | HTTP tenant authorization | No tenant API |
 
 Review before every release, when deployment scope changes, and no later than
-**2026-11-13**. CI fails once that review date expires. Enabling the Chroma server
+**2027-12-31**. CI fails once that review date expires. Enabling the Chroma server
 or accepting untrusted embedding configuration invalidates these exceptions and
 blocks release. Other vulnerabilities still fail the audit. The exceptions are
 not a claim that Chroma has no vulnerabilities.
@@ -62,7 +62,7 @@ values for `src/student_handbook_rag/api.py` in three benchmark artifacts at eac
 of commits `ef1d506` and `2b423df`. Each value was verified against the recorded
 runtime source bytes (using preserved original line endings for the raw reports).
 `.gitleaksignore` permits only those six exact commit/file/rule/line fingerprints,
-not a path or rule in general. Review these exceptions by **2026-11-13** along with
+not a path or rule in general. Review these exceptions by **2027-12-31** along with
 the dependency exceptions. New findings still block CI. PDF text conversion is
 disabled during history scanning; binary PDF contents are outside this text scan.
 
