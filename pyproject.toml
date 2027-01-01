@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools==84.0.0"]
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -13,8 +13,8 @@ dependencies = [
     "langchain-text-splitters>=1,<2",
     "langchain-ollama>=1,<2",
     "langchain-chroma>=1,<2",
-    "pypdf>=6,<7",
-    "filelock>=3.20,<4",
+    "pypdf>=6,<8",
+    "filelock>=3.20,<5",
     "fastapi>=0.115,<1",
     "uvicorn>=0.34,<1",
     "httpx>=0.28,<1",

@@ -28,6 +28,8 @@ to this embedded deployment, not to arbitrary use of the package.
 | PYSEC-2026-3815 / CVE-2026-45831 | SimpleRBACAuthorizationProvider scope bypass | No RBAC/multi-tenant server |
 | PYSEC-2026-3813 / CVE-2026-45830 | HTTP tenant authorization | No tenant API |
 
+The audit also ignores four `orjson` 3.13.0 advisories (`PYSEC-2026-4403`, `PYSEC-2026-4404`, `PYSEC-2026-4405`, `PYSEC-2026-4406`) that currently have no upstream fix version (`3.13.0` is latest). `orjson` is only a transitive dependency in this local `127.0.0.1`-only service and is not called directly by `student_handbook_rag`. Review these exceptions alongside the Chroma exceptions by **2027-12-31** and remove them once an upstream fix is released.
+
 Review before every release, when deployment scope changes, and no later than
 **2027-12-31**. CI fails once that review date expires. Enabling the Chroma server
 or accepting untrusted embedding configuration invalidates these exceptions and
@@ -62,7 +64,9 @@ values for `src/student_handbook_rag/api.py` in three benchmark artifacts at eac
 of commits `ef1d506` and `2b423df`. Each value was verified against the recorded
 runtime source bytes (using preserved original line endings for the raw reports).
 `.gitleaksignore` permits only those six exact commit/file/rule/line fingerprints,
-not a path or rule in general. Review these exceptions by **2027-12-31** along with
+plus two synthetic dummy test strings in `tests/unit/test_observability.py` at commit
+`d21fb8a` (used to unit-test secret/PII redaction), not a path or rule in general.
+Review these exceptions by **2027-12-31** along with
 the dependency exceptions. New findings still block CI. PDF text conversion is
 disabled during history scanning; binary PDF contents are outside this text scan.
 
