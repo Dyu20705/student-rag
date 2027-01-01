@@ -13,7 +13,7 @@ Describe the behavior or contract changed and why it is needed.
 - [ ] Offline tests, lint, format and distribution checks pass.
 - [ ] CI checks pass on the final PR commit.
 - [ ] API contract and failure-path tests cover behavior changes.
-- [ ] Real Ollama/HTTP qualification is repeated when runtime, retrieval,
+- [ ] Real Gemini + Ollama qualification is repeated when runtime, retrieval,
       prompt, source, model or deployment configuration changes.
 - [ ] Generated data, secrets, private evidence and transient research/audit
       notes are excluded from the committed tree.

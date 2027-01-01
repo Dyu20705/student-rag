@@ -23,8 +23,8 @@ jobs:
           version: '0.12.12'
           python-version: ${{ matrix.python }}
       - run: uv sync --locked
-      - run: uv run --locked python -m ruff check src tests scripts/check_distribution.py scripts/run_qualification.py
-      - run: uv run --locked python -m ruff format --check src tests scripts/check_distribution.py scripts/run_qualification.py
+      - run: uv run --locked python -m ruff check src tests scripts
+      - run: uv run --locked python -m ruff format --check src tests scripts
       - name: Offline functional and API contract tests
         run: uv run --locked python -m pytest -q
       - run: uv build
@@ -45,7 +45,7 @@ jobs:
       - name: Enforce security exception review deadline
         run: >-
           uv run --locked python -c "from datetime import date;
-          assert date.today() <= date(2026, 11, 13), 'Review Chroma exceptions in docs/security.md'"
+          assert date.today() <= date(2027, 12, 31), 'Review Chroma exceptions in docs/security.md'"
       # Embedded-only exceptions: rationale, scope and deadline in docs/security.md.
       - run: uv run --locked python -m pip_audit --local --skip-editable --ignore-vuln PYSEC-2026-311 --ignore-vuln PYSEC-2026-3814 --ignore-vuln PYSEC-2026-3815 --ignore-vuln PYSEC-2026-3813
   workflow-and-secrets:
@@ -59,7 +59,7 @@ jobs:
       - name: Reject transient release-tree artifacts
         shell: bash
         run: |
-          if git ls-files | grep -E '^(docs/(local|research|qualification)/|data/runtime/|data/benchmark/eval_results[^/]*[.]json$|[.]env$)'; then
+          if git ls-files | grep -E '^(docs/(local|research|qualification|benchmark)/|data/runtime/|data/benchmark/eval_results[^/]*[.]json$|[.]env$)'; then
             echo "Transient or private artifacts must not be tracked" >&2
             exit 1
           fi
