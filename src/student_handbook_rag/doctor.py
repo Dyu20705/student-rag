@@ -5,22 +5,32 @@ import sys
 
 import httpx
 
-from student_handbook_rag.config import EMBEDDING_MODEL, LLM_MODEL, OLLAMA_BASE_URL, validate_config
+from student_handbook_rag import config
+from student_handbook_rag.config import (
+    EMBEDDING_MODEL,
+    LLM_MODEL,
+    OLLAMA_BASE_URL,
+    validate_config,
+    validate_llm_config,
+)
 from student_handbook_rag.vectorstore import build_vector_store, read_manifest
 
 
 def check_models():
+    validate_llm_config()
     with httpx.Client(timeout=3, trust_env=False) as client:
         response = client.get(f"{OLLAMA_BASE_URL.rstrip('/')}/api/tags")
         response.raise_for_status()
         names = {model["name"] for model in response.json()["models"]}
-    missing = [
-        name
-        for name in (LLM_MODEL, EMBEDDING_MODEL)
-        if name not in names and f"{name}:latest" not in names
-    ]
-    if missing:
-        raise RuntimeError("Missing Ollama models: " + ", ".join(missing))
+    if EMBEDDING_MODEL not in names and f"{EMBEDDING_MODEL}:latest" not in names:
+        raise RuntimeError(f"Missing Ollama embedding model: {EMBEDDING_MODEL}")
+
+    with httpx.Client(timeout=10, trust_env=False) as client:
+        response = client.get(
+            "https://generativelanguage.googleapis.com/v1beta/models",
+            headers={"x-goog-api-key": config.GEMINI_API_KEY},
+        )
+        response.raise_for_status()
 
 
 def main():
@@ -46,12 +56,16 @@ def main():
         )
         return 0
     except Exception as exc:
+        action = (
+            "Check GEMINI_API_KEY, Ollama (qwen3-embedding:0.6b), and network access, "
+            "then run utc-ingest --force"
+        )
         print(
             json.dumps(
                 {
                     "status": "not_ready",
                     "error_type": type(exc).__name__,
-                    "action": "Check Ollama, pull configured models, then run utc-ingest --force",
+                    "action": action,
                 }
             )
         )
