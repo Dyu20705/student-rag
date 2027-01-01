@@ -7,3 +7,6 @@
 ef1d506f9d2d3d9e09bf88933d5fa5550187e326:docs/qualification/benchmark-8b71494.json:generic-api-key:13
 ef1d506f9d2d3d9e09bf88933d5fa5550187e326:docs/qualification/benchmark-c3b96c6.json:generic-api-key:13
 ef1d506f9d2d3d9e09bf88933d5fa5550187e326:docs/qualification/benchmark-d540993.json:generic-api-key:13
+# Two synthetic dummy secret strings in unit tests verifying PII/secret redaction.
+d21fb8a9e8f0fd91bd30ebf2161fa90b03ac177d:tests/unit/test_observability.py:generic-api-key:15
+d21fb8a9e8f0fd91bd30ebf2161fa90b03ac177d:tests/unit/test_observability.py:generic-api-key:23
