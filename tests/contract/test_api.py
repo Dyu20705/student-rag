@@ -129,6 +129,7 @@ def test_chunk_drift_blocks_readiness_and_inference(engine, monkeypatch, tmp_pat
         "embedding_model": vectorstore.EMBEDDING_MODEL,
         "chunk_size": vectorstore.CHUNK_SIZE,
         "chunk_overlap": vectorstore.CHUNK_OVERLAP,
+        "chunk_strategy": vectorstore.CHUNKING_STRATEGY,
     }
     manifest_path = tmp_path / "utc_handbook.manifest.json"
     manifest_path.write_text(json.dumps(manifest))

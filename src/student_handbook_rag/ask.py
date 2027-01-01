@@ -10,10 +10,14 @@ import sys
 
 from student_handbook_rag.chain import StudentHandbookRAG
 from student_handbook_rag.config import RETRIEVAL_K
-from student_handbook_rag.retriever import BaselineRetriever
+from student_handbook_rag.retriever import BaselineRetriever, HierarchicalRetriever
 
 
-def print_response(result: dict, debug: bool = False, retriever: BaselineRetriever = None):
+def print_response(
+    result: dict,
+    debug: bool = False,
+    retriever: BaselineRetriever | HierarchicalRetriever | None = None,
+):
     print("\n--- Result ---")
     print(f"Question: {result['query']}\n")
     print(f"Answer:\n{result['answer']}\n")
@@ -64,8 +68,9 @@ def main():
 
     print("[Init] Loading Student Handbook RAG...")
     try:
-        retriever = BaselineRetriever(k=args.top_k)
-        rag = StudentHandbookRAG(retriever=retriever)
+        rag = StudentHandbookRAG()
+        retriever = rag.retriever
+        retriever.k = args.top_k
     except Exception as exc:
         print(
             f"Startup failed ({type(exc).__name__}). Run utc-doctor and utc-ingest.",
@@ -78,23 +83,24 @@ def main():
         result = rag.query(args.query, k=args.top_k)
         print_response(result, debug=args.debug, retriever=retriever)
         return 1 if result.get("status") == "error" else 0
-    else:
-        print("--- Interactive Mode (type 'exit' to quit) ---")
-        while True:
-            try:
-                user_input = input("\nQuery: ").strip()
-            except (KeyboardInterrupt, EOFError):
-                print("\nGoodbye!")
-                break
 
-            if not user_input:
-                continue
-            if user_input.lower() in ["exit", "quit", "thoát"]:
-                print("Goodbye!")
-                break
+    print("--- Interactive Mode (type 'exit' to quit) ---")
+    while True:
+        try:
+            user_input = input("\nQuery: ").strip()
+        except (KeyboardInterrupt, EOFError):
+            print("\nGoodbye!")
+            break
 
-            result = rag.query(user_input, k=args.top_k)
-            print_response(result, debug=args.debug, retriever=retriever)
+        if not user_input:
+            continue
+        if user_input.lower() in ["exit", "quit", "thoát"]:
+            print("Goodbye!")
+            break
+
+        result = rag.query(user_input, k=args.top_k)
+        print_response(result, debug=args.debug, retriever=retriever)
+    return 0
 
 
 if __name__ == "__main__":

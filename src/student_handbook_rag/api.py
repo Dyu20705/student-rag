@@ -23,12 +23,15 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from student_handbook_rag.chain import StudentHandbookRAG
 from student_handbook_rag.config import (
+    DATA_DIR,
     MAX_QUESTION_LENGTH,
     RETRIEVAL_K,
     frontend_origins,
     validate_config,
 )
 from student_handbook_rag.doctor import check_models
+from student_handbook_rag.observability.metrics import ObservabilityMetrics
+from student_handbook_rag.security.audit.audit_writer import AuditWriter
 from student_handbook_rag.vectorstore import read_manifest, validate_source
 
 logger = logging.getLogger("utc.api")
@@ -60,6 +63,22 @@ class Citation(BaseModel):
     )
     retrieval_rank: int | None = Field(
         ge=1, description="Original retrieval position; null for added page continuations."
+    )
+    document_version: str | None = Field(
+        default=None,
+        description="Document revision identifier from ingestion metadata; null when unknown.",
+    )
+    published_at: str | None = Field(
+        default=None,
+        description="Document publication timestamp if known; null when unknown.",
+    )
+    valid_from: str | None = Field(
+        default=None,
+        description="Effective start date/year if known; null when unknown.",
+    )
+    valid_until: str | None = Field(
+        default=None,
+        description="Effective end date/year if known; null when unknown.",
     )
     excerpt: str
 
@@ -106,7 +125,7 @@ class BodyLimitMiddleware:
         while True:
             message = await receive()
             if message["type"] == "http.disconnect":
-                return
+                return None
             body.extend(message.get("body", b""))
             if len(body) > 16384:
                 return await JSONResponse({"detail": "Request body too large"}, 413)(
@@ -123,7 +142,7 @@ class BodyLimitMiddleware:
                 return {"type": "http.request", "body": bytes(body), "more_body": False}
             return await receive()
 
-        await self.app(scope, replay, send)
+        return await self.app(scope, replay, send)
 
 
 def check_active_index(engine):
@@ -134,19 +153,86 @@ def check_active_index(engine):
         raise RuntimeError("Restart required after ingestion")
 
 
+def _register_routes(
+    app: FastAPI,
+    *,
+    api_key: str,
+    gate: threading.BoundedSemaphore,
+    rate_lock: threading.Lock,
+    recent: deque[float],
+    readiness_check,
+    index_check,
+) -> None:
+    @app.get("/health", response_model=Health)
+    def health():
+        return {"status": "ok", "version": app.version}
+
+    @app.get("/metrics")
+    def metrics():
+        engine = getattr(app.state, "engine", None)
+        obs = getattr(engine, "metrics", None)
+        return obs.summary() if obs is not None else {}
+
+    @app.get("/ready", response_model=Readiness, responses={503: {"model": ErrorResponse}})
+    def ready():
+        try:
+            readiness_check()
+            index_check(app.state.engine)
+        except Exception:
+            raise HTTPException(503, "Dependencies not ready; run utc-doctor") from None
+        return {"status": "ready"}
+
+    @app.post(
+        "/ask",
+        response_model=Answer,
+        responses={code: {"model": ErrorResponse} for code in (401, 403, 413, 429, 503)},
+        dependencies=[Security(bearer)] if api_key else [],
+    )
+    def ask(payload: Question, request: Request):
+        now = time.monotonic()
+        with rate_lock:
+            while recent and recent[0] <= now - 60:
+                recent.popleft()
+            if len(recent) >= 30:
+                raise HTTPException(429, "Rate limit exceeded", headers={"Retry-After": "60"})
+            recent.append(now)
+        if not gate.acquire(blocking=False):
+            raise HTTPException(429, "Inference busy; retry shortly", headers={"Retry-After": "5"})
+        try:
+            try:
+                index_check(request.app.state.engine)
+            except Exception:
+                raise HTTPException(503, "Index not ready; run utc-doctor and restart") from None
+            result = request.app.state.engine.query(payload.question, k=payload.k)
+            if result.get("status") == "error":
+                raise HTTPException(
+                    503, {"code": result["error_code"], "message": result["answer"]}
+                )
+            return {key: value for key, value in result.items() if key != "retrieved_chunks"}
+        finally:
+            gate.release()
+
+
 def create_app(
     engine_factory=StudentHandbookRAG, readiness_check=check_models, index_check=check_active_index
 ):
     gate = threading.BoundedSemaphore(1)
     rate_lock = threading.Lock()
-    recent = deque()
+    recent: deque[float] = deque()
     api_key = os.getenv("RAG_API_KEY", "")
     allowed_origins = frontend_origins()
+
+    def _default_engine():
+        return StudentHandbookRAG(
+            audit_writer=AuditWriter(DATA_DIR / "runtime" / "audit.jsonl"),
+            metrics=ObservabilityMetrics(),
+        )
 
     @asynccontextmanager
     async def lifespan(app):
         validate_config()
-        app.state.engine = await run_in_threadpool(engine_factory)
+        factory = _default_engine if engine_factory is StudentHandbookRAG else engine_factory
+        app.state.engine = await run_in_threadpool(factory)
         yield
 
     app = FastAPI(
@@ -218,49 +304,15 @@ def create_app(
         )
         return response
 
-    @app.get("/health", response_model=Health)
-    def health():
-        return {"status": "ok", "version": app.version}
-
-    @app.get("/ready", response_model=Readiness, responses={503: {"model": ErrorResponse}})
-    def ready():
-        try:
-            readiness_check()
-            index_check(app.state.engine)
-        except Exception:
-            raise HTTPException(503, "Dependencies not ready; run utc-doctor") from None
-        return {"status": "ready"}
-
-    @app.post(
-        "/ask",
-        response_model=Answer,
-        responses={code: {"model": ErrorResponse} for code in (401, 403, 413, 429, 503)},
-        dependencies=[Security(bearer)] if api_key else [],
+    _register_routes(
+        app,
+        api_key=api_key,
+        gate=gate,
+        rate_lock=rate_lock,
+        recent=recent,
+        readiness_check=readiness_check,
+        index_check=index_check,
     )
-    def ask(payload: Question, request: Request):
-        now = time.monotonic()
-        with rate_lock:
-            while recent and recent[0] <= now - 60:
-                recent.popleft()
-            if len(recent) >= 30:
-                raise HTTPException(429, "Rate limit exceeded", headers={"Retry-After": "60"})
-            recent.append(now)
-        if not gate.acquire(blocking=False):
-            raise HTTPException(429, "Inference busy; retry shortly", headers={"Retry-After": "5"})
-        try:
-            try:
-                index_check(request.app.state.engine)
-            except Exception:
-                raise HTTPException(503, "Index not ready; run utc-doctor and restart") from None
-            result = request.app.state.engine.query(payload.question, k=payload.k)
-            if result.get("status") == "error":
-                raise HTTPException(
-                    503, {"code": result["error_code"], "message": result["answer"]}
-                )
-            return {key: value for key, value in result.items() if key != "retrieved_chunks"}
-        finally:
-            gate.release()
-
     return app
 
 
