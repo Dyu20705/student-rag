@@ -12,7 +12,9 @@ from student_handbook_rag.config import (
     CHROMA_DEFAULT_DIR,
     CHUNK_OVERLAP,
     CHUNK_SIZE,
+    CHUNKING_STRATEGY,
     RAW_DATA_PATH,
+    VALID_CHUNKING_STRATEGIES,
 )
 from student_handbook_rag.vectorstore import build_vector_store
 
@@ -50,12 +52,20 @@ def main():
         default=CHUNK_OVERLAP,
         help=f"Chunk overlap character size (default: {CHUNK_OVERLAP})",
     )
+    parser.add_argument(
+        "--strategy",
+        type=str,
+        default=CHUNKING_STRATEGY,
+        choices=sorted(VALID_CHUNKING_STRATEGIES),
+        help=f"Chunking strategy (default: {CHUNKING_STRATEGY})",
+    )
 
     args = parser.parse_args()
 
     print("=== Student Handbook RAG - Ingestion Pipeline ===")
     print(f"Source Document:  {args.data_path}")
     print(f"Vector Store Dir: {args.persist_dir}")
+    print(f"Chunk Strategy:   {args.strategy}")
     print(f"Chunk Size:       {args.chunk_size}")
     print(f"Chunk Overlap:    {args.chunk_overlap}")
     print(f"Force Rebuild:    {args.force}\n")
@@ -68,6 +78,7 @@ def main():
             chunk_size=args.chunk_size,
             chunk_overlap=args.chunk_overlap,
             force_rebuild=args.force,
+            chunk_strategy=args.strategy,
         )
         total_docs = vector_db._collection.count()
         duration = time.time() - start_time
