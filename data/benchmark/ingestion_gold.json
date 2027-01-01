@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "source_document": "sotaysvk67.pdf",
+  "expected_total_pages": 97,
+  "expected_empty_pages": [1, 97],
+  "gold_pages": [
+    {
+      "pdf_page_number": 2,
+      "expected_printed_page_label": "0",
+      "expected_book_page": 0,
+      "expected_has_part": false,
+      "expected_has_article": false
+    },
+    {
+      "pdf_page_number": 3,
+      "expected_printed_page_label": "1",
+      "expected_book_page": 1,
+      "expected_section_contains": "MỤC LỤC"
+    },
+    {
+      "pdf_page_number": 9,
+      "expected_printed_page_label": "7",
+      "expected_book_page": 7,
+      "expected_section_contains": "4. GIỚI THIỆU CÁC ĐƠN VỊ CHỨC NĂNG"
+    },
+    {
+      "pdf_page_number": 10,
+      "expected_printed_page_label": "8",
+      "expected_book_page": 8,
+      "expected_part": "PHẦN 2.1. QUY CHẾ ĐÀO TẠO ĐẠI HỌC",
+      "expected_chapter": "Chương I: NHỮNG QUY ĐỊNH CHUNG",
+      "expected_article": "Điều 1. Phạm vi điều chỉnh và đối tượng áp dụng"
+    },
+    {
+      "pdf_page_number": 11,
+      "expected_printed_page_label": "9",
+      "expected_book_page": 9,
+      "expected_article": "Điều 2. Chương trình đào tạo và thời gian học tập",
+      "must_not_be_section": "3. Nội dung"
+    },
+    {
+      "pdf_page_number": 12,
+      "expected_printed_page_label": "10",
+      "expected_book_page": 10,
+      "expected_article": "Điều 3. Phương thức tổ chức đào tạo",
+      "must_not_be_section": "7. Hiệu trưởng"
+    },
+    {
+      "pdf_page_number": 50,
+      "expected_printed_page_label": "48",
+      "expected_book_page": 48
+    },
+    {
+      "pdf_page_number": 96,
+      "expected_printed_page_label": "94",
+      "expected_book_page": 94
+    }
+  ]
+}
