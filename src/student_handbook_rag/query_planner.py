@@ -59,7 +59,7 @@ _MULTI_HOP_SIGNALS = (
 
 @dataclass(frozen=True)
 class EvidenceAnchors:
-    """Critical lexical anchors that query rewriting must preserve."""
+    """Stores critical lexical anchors that query rewriting must preserve."""
 
     structural_refs: tuple[str, ...]
     numbers: tuple[str, ...]
@@ -82,7 +82,7 @@ class EvidenceAnchors:
 
 @dataclass(frozen=True)
 class QueryPlan:
-    """Structured plan describing how a query should be retrieved."""
+    """Describes how a query should be normalized, expanded, and retrieved."""
 
     original_query: str
     normalized_query: str

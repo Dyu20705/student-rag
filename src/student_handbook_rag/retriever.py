@@ -30,7 +30,7 @@ from student_handbook_rag.vectorstore import build_vector_store, similarity_sear
 
 
 class BaselineRetriever:
-    """Baseline dense retriever querying ChromaDB with top-k similarity."""
+    """Queries ChromaDB with dense top-k similarity and optional page-continuation expansion."""
 
     def __init__(self, vector_db: Chroma | None = None, k: int = RETRIEVAL_K):
         if not 1 <= k <= MAX_RETRIEVAL_K:
@@ -53,7 +53,7 @@ class BaselineRetriever:
         }
 
     def retrieve(self, query: str, k: int | None = None) -> list[tuple[Document, float]]:
-        """Retrieve top-k relevant documents with their similarity scores.
+        """Retrieves top-k relevant documents with their similarity scores.
 
         Returns:
             List of (Document, score) tuples.
@@ -85,7 +85,7 @@ class BaselineRetriever:
     def complete_page_bullets(
         self, selected: list[tuple[Document, float]]
     ) -> list[tuple[Document, float]]:
-        """Add at most two adjacent chunks when a bullet list crosses a PDF page.
+        """Appends at most two adjacent chunks when a bullet list crosses a PDF page.
 
         Generation uses this context; retrieval metrics still score the original
         ranked candidates. Keep the next page's own citation ID and page metadata.
@@ -114,13 +114,13 @@ class BaselineRetriever:
         return expanded
 
     def retrieve_documents(self, query: str, k: int | None = None) -> list[Document]:
-        """Retrieve top-k documents (without scores, for standard LangChain interfaces)."""
+        """Retrieves top-k documents without scores for standard LangChain interfaces."""
         scored_docs = self.retrieve(query, k=k)
         return [doc for doc, _ in scored_docs]
 
     @staticmethod
     def format_retrieval_debug(query: str, results: list[tuple[Document, float]]) -> str:
-        """Format retrieval results into structured debug text."""
+        """Formats retrieval results into structured debug text."""
         lines = [f"QUERY: '{query}'", f"FOUND {len(results)} CHUNKS:\n" + "=" * 50]
         for idx, (doc, score) in enumerate(results, start=1):
             meta = doc.metadata
@@ -156,7 +156,7 @@ def build_reranker(mode: str = RERANKER_MODE) -> BaseReranker | None:
 
 
 class HierarchicalRetriever:
-    """Parent-child retriever with RRF fusion, child reranking, and Auto-Merge."""
+    """Retrieves parent-child chunks using RRF fusion, child reranking, and auto-merge."""
 
     def __init__(
         self,

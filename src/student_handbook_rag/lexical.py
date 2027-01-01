@@ -7,10 +7,13 @@ from collections import Counter
 
 
 def tokenize(text):
+    """Normalizes text to NFC and extracts lowercase word tokens."""
     return re.findall(r"\w+", unicodedata.normalize("NFC", text).casefold())
 
 
 class LexicalIndex:
+    """Computes BM25 relevance scores over in-memory handbook documents."""
+
     def __init__(self, documents):
         self.documents = documents
         self.terms = [Counter(tokenize(doc.page_content)) for doc in documents]
@@ -19,6 +22,7 @@ class LexicalIndex:
         self.frequencies = Counter(term for terms in self.terms for term in terms)
 
     def search(self, query, k):
+        """Returns up to k documents ranked by descending BM25 score."""
         scored = []
         for index, terms in enumerate(self.terms):
             score = 0.0

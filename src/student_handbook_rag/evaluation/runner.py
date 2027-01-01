@@ -21,7 +21,7 @@ from student_handbook_rag.evaluation.metrics.system import (
 
 @dataclass(frozen=True)
 class EvaluationThresholds:
-    """Minimum acceptable metric thresholds for CI regression gating."""
+    """Defines minimum acceptable metric thresholds for CI regression gating."""
 
     min_recall_at_k: float = 0.0
     min_ndcg_at_k: float = 0.0

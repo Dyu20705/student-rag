@@ -31,7 +31,7 @@ def _jaccard_similarity(a: set[str], b: set[str]) -> float:
 
 @dataclass(frozen=True)
 class ContextSelectionResult:
-    """Result of budget-aware evidence selection and context ordering."""
+    """Holds the result of budget-aware evidence selection and context ordering."""
 
     selected_docs: list[tuple[Document, float]]
     context_text: str

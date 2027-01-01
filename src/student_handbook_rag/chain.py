@@ -64,6 +64,8 @@ REFUSAL_ANSWER = "Tôi không tìm thấy đủ thông tin trong Sổ tay sinh v
 
 
 class GroundedAnswer(BaseModel):
+    """Enforces the JSON response schema for grounded RAG answers."""
+
     model_config = ConfigDict(extra="forbid")
     answer: StrictStr
     citation_ids: list[StrictStr]
@@ -83,7 +85,7 @@ REFUSAL_PHRASES = (
 def create_llm(
     model: str | None = None, temperature: float | None = None
 ) -> ChatGoogleGenerativeAI:
-    """Initialize Google Gemini Chat model for grounded RAG generation."""
+    """Initializes the Google Gemini chat model for grounded RAG generation."""
     config.validate_llm_config()
     resolved_model = config.LLM_MODEL if model is None else model
     resolved_temperature = config.TEMPERATURE if temperature is None else temperature
@@ -99,12 +101,12 @@ def create_llm(
 
 
 def build_context_text(scored_docs: list[tuple[Document, float]]) -> str:
-    """Format retrieved chunks into structured context with metadata tags."""
+    """Formats retrieved chunks into structured context with metadata tags."""
     return format_context_blocks(scored_docs)
 
 
 class StudentHandbookRAG:
-    """Complete baseline RAG pipeline for Student Handbook QA."""
+    """Orchestrates retrieval, security filtering, generation, and claim verification."""
 
     def __init__(
         self,

@@ -20,6 +20,7 @@ from student_handbook_rag.vectorstore import build_vector_store
 
 
 def main():
+    """Parses CLI flags and builds the versioned Chroma vector store."""
     parser = argparse.ArgumentParser(
         description="Ingest UTC Student Handbook into Chroma vector store."
     )

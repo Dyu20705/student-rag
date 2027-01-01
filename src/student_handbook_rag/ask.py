@@ -18,6 +18,7 @@ def print_response(
     debug: bool = False,
     retriever: BaselineRetriever | HierarchicalRetriever | None = None,
 ):
+    """Prints the generated answer, cited sources, and optional retrieval debug info."""
     print("\n--- Result ---")
     print(f"Question: {result['query']}\n")
     print(f"Answer:\n{result['answer']}\n")
@@ -41,6 +42,7 @@ def print_response(
 
 
 def main():
+    """Runs single-shot or interactive CLI querying against the handbook RAG engine."""
     parser = argparse.ArgumentParser(description="Query UTC Student Handbook RAG V1.")
     parser.add_argument(
         "query",

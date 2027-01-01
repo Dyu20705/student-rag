@@ -21,7 +21,7 @@ _TECH_TOKEN_RE = re.compile(r"[a-zA-Z0-9]+(?:[._+/-][a-zA-Z0-9]+)+|[0-9]+(?:[.,]
 
 @dataclass(frozen=True)
 class ProcessedQuery:
-    """Normalized query with extracted structural intent and technical tokens."""
+    """Holds a normalized query with extracted structural intent and technical tokens."""
 
     original: str
     normalized: str
@@ -35,7 +35,7 @@ class QueryProcessor:
 
     @staticmethod
     def process(query: str) -> ProcessedQuery:
-        """Normalizes Unicode (NFC), extracts Điều/Chương hints and technical identifiers."""
+        """Normalizes Unicode (NFC), extracts article/chapter hints and technical identifiers."""
         raw = query or ""
         normalized = re.sub(r"\s+", " ", unicodedata.normalize("NFC", raw)).strip()
         article_match = _ARTICLE_QUERY_RE.search(normalized)
@@ -53,7 +53,7 @@ class QueryProcessor:
 
 
 class QueryEmbeddingCache:
-    """Bounded LRU cache for query embeddings to avoid recomputing repeated queries."""
+    """Caches query embeddings in a bounded LRU map to avoid recomputing repeated queries."""
 
     def __init__(self, max_size: int = 256):
         if max_size < 1:
@@ -128,7 +128,7 @@ def reciprocal_rank_fusion(
 
 
 class BaseReranker(Protocol):
-    """Protocol for query-document relevance rerankers."""
+    """Defines the protocol for query-document relevance rerankers."""
 
     def rerank(
         self,
@@ -146,7 +146,7 @@ def _strip_accents(text: str) -> str:
 
 
 class HeuristicCrossTermReranker:
-    """Zero-dependency cross-term reranker for CPU/offline environments.
+    """Reranks candidates using zero-dependency cross-term heuristics for CPU/offline runs.
 
     Combines exact phrase match, accent-preserved & folded term coverage,
     technical token / article hint match, and term proximity with prior RRF rank.
@@ -189,7 +189,7 @@ class HeuristicCrossTermReranker:
             hits = sum(1 for tok in processed.exact_tokens if tok in content_nfc)
             tech_bonus = hits / len(processed.exact_tokens)
 
-        # 5. Structural hint match (Điều / Chương)
+        # Structural hint match (article / chapter).
         struct_bonus = 0.0
         section_text = (
             f"{doc.metadata.get('section_path', '')} {doc.metadata.get('article', '')}".casefold()
@@ -234,7 +234,7 @@ class HeuristicCrossTermReranker:
 
 
 class CrossEncoderHttpReranker:
-    """HTTP client for local cross-encoder rerankers (e.g. Qwen3-Reranker-0.6B).
+    """Reranks candidates via HTTP calls to a local cross-encoder service.
 
     Expects a JSON POST endpoint accepting {"model", "query", "documents", "top_n"}
     and returning {"results": [{"index": int, "relevance_score": float}, ...]}.

@@ -18,11 +18,11 @@ DedupClassification = Literal[
 
 
 class IngestionValidationError(ValueError):
-    """Raised when source file validation fails (missing, bad signature, size, encoding)."""
+    """Signals that source file validation failed (missing, bad signature, size, encoding)."""
 
 
 class IngestionExtractionError(RuntimeError):
-    """Raised when text extraction fails on a validated source file."""
+    """Signals that text extraction failed on a validated source file."""
 
 
 @dataclass(frozen=True)

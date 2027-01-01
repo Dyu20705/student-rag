@@ -22,7 +22,7 @@ from student_handbook_rag.retriever import BaselineRetriever
 
 
 def load_benchmark(filepath: str = BENCHMARK_PATH) -> list[dict[str, Any]]:
-    """Load gold evaluation dataset."""
+    """Loads the gold evaluation dataset from JSON."""
     if not os.path.exists(filepath):
         raise FileNotFoundError(f"Benchmark file not found: {filepath}")
     with open(filepath, encoding="utf-8") as f:
@@ -34,7 +34,7 @@ def evaluate_retrieval(
     retriever: BaselineRetriever,
     max_k: int = 5,
 ) -> dict[str, Any]:
-    """Evaluate retrieval quality (Hit@1, Hit@3, Hit@5, MRR) against gold questions."""
+    """Evaluates retrieval quality (Hit@1, Hit@3, Hit@5, MRR) against gold questions."""
     answerable_items = [q for q in benchmark if q.get("answerable", True)]
     total = len(answerable_items)
 
@@ -110,7 +110,7 @@ def evaluate_generation(
     rag_engine: StudentHandbookRAG,
     k: int = 3,
 ) -> dict[str, Any]:
-    """Measure keyword/page proxies; semantic completeness needs a separate review."""
+    """Measures keyword and page proxies; semantic completeness requires separate review."""
     answerable_items = [q for q in benchmark if q.get("answerable", True)]
     unanswerable_items = [q for q in benchmark if not q.get("answerable", True)]
 
@@ -218,6 +218,7 @@ def evaluate_generation(
 
 
 def main():
+    """Runs retrieval and optional generation evaluation from CLI flags."""
     parser = argparse.ArgumentParser(description="Evaluate Student Handbook RAG V1.")
     parser.add_argument(
         "--benchmark-path",

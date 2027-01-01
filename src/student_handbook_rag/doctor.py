@@ -17,6 +17,7 @@ from student_handbook_rag.vectorstore import build_vector_store, read_manifest
 
 
 def check_models():
+    """Verifies local Ollama embedding and Gemini LLM endpoint availability."""
     validate_llm_config()
     with httpx.Client(timeout=3, trust_env=False) as client:
         response = client.get(f"{OLLAMA_BASE_URL.rstrip('/')}/api/tags")
@@ -34,6 +35,7 @@ def check_models():
 
 
 def main():
+    """Runs readiness checks for configuration, models, and the active index."""
     try:
         validate_config()
         check_models()

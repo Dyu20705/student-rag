@@ -129,7 +129,7 @@ def _split_evidence_spans(text: str) -> list[tuple[int, int, str]]:
 
 @dataclass(frozen=True)
 class EvidenceSpan:
-    """Span-level citation pointing to an exact substring inside a retrieved chunk."""
+    """Points to an exact substring inside a retrieved chunk for span-level citation."""
 
     document_id: str
     chunk_id: str
@@ -140,7 +140,7 @@ class EvidenceSpan:
 
 @dataclass(frozen=True)
 class ClaimVerification:
-    """Verification outcome for a single atomic claim."""
+    """Captures the verification outcome for a single atomic claim."""
 
     claim_id: str
     text: str
@@ -173,7 +173,7 @@ class ClaimVerification:
 
 @dataclass(frozen=True)
 class VerificationResult:
-    """Aggregate claim-level verification and abstention decision."""
+    """Aggregates claim-level verification results and the abstention decision."""
 
     claims: tuple[ClaimVerification, ...]
     decision: VerificationDecision

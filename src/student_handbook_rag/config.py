@@ -63,7 +63,7 @@ CLAIM_SUPPORT_THRESHOLD = float(os.getenv("RAG_CLAIM_SUPPORT_THRESHOLD", "0.45")
 
 
 def frontend_origins() -> tuple[str, ...]:
-    """Read exact browser origins; wildcards, credentials and URL paths are invalid."""
+    """Reads exact browser origins; rejects wildcards, credentials, and URL paths."""
     origins = tuple(
         part.strip() for part in os.getenv("RAG_ALLOWED_ORIGINS", "").split(",") if part.strip()
     )
@@ -123,7 +123,7 @@ def _validate_numeric_ranges() -> None:
 
 
 def validate_config():
-    """Fail before connecting to services when settings are invalid."""
+    """Validates configuration bounds and Ollama endpoint rules before connecting."""
     _validate_numeric_ranges()
     if CHUNKING_STRATEGY not in VALID_CHUNKING_STRATEGIES:
         raise ValueError(
@@ -139,7 +139,7 @@ def validate_config():
 
 
 def validate_llm_config():
-    """Validate Gemini LLM credentials before creating a generation client."""
+    """Validates Gemini LLM credentials before creating a generation client."""
     validate_config()
     if not GEMINI_API_KEY.strip():
         raise ValueError("GEMINI_API_KEY is required for Gemini LLM generation")

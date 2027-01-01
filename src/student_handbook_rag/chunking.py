@@ -65,7 +65,7 @@ class DocumentProfile:
 
 @dataclass(frozen=True)
 class IntrinsicChunkMetrics:
-    """Five intrinsic chunk quality metrics inspired by Adaptive Chunking (LREC 2026)."""
+    """Captures five intrinsic chunk quality metrics inspired by Adaptive Chunking (LREC 2026)."""
 
     block_integrity: float
     size_compliance: float

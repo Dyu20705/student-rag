@@ -113,7 +113,7 @@ bearer = HTTPBearer(auto_error=False, description="Required only when RAG_API_KE
 
 
 class BodyLimitMiddleware:
-    """Bound the body before FastAPI JSON parsing, including chunked requests."""
+    """Enforces request body size limits before FastAPI JSON parsing."""
 
     def __init__(self, app):
         self.app = app
@@ -146,6 +146,7 @@ class BodyLimitMiddleware:
 
 
 def check_active_index(engine):
+    """Verifies that the loaded Chroma collection matches the active manifest."""
     manifest = read_manifest()
     validate_source(manifest)
     collection = engine.retriever.vector_db._collection
@@ -216,6 +217,7 @@ def _register_routes(
 def create_app(
     engine_factory=StudentHandbookRAG, readiness_check=check_models, index_check=check_active_index
 ):
+    """Builds and configures the local FastAPI application with security middleware."""
     gate = threading.BoundedSemaphore(1)
     rate_lock = threading.Lock()
     recent: deque[float] = deque()
@@ -320,6 +322,7 @@ app = create_app()
 
 
 def main():
+    """Starts the local uvicorn HTTP server bound to loopback."""
     import uvicorn
 
     parser = argparse.ArgumentParser(description="Serve UTC RAG on this computer")

@@ -77,7 +77,7 @@ class _StructureState:
             return
         if m := _CHAPTER_RE.match(line):
             chapter_heading = m.group(1).strip()
-            # Join next-line uppercase chapter title when 'Chương I' sits alone.
+            # Join next-line uppercase chapter title when the chapter header sits alone.
             if ":" not in chapter_heading and "." not in chapter_heading and idx + 1 < len(lines):
                 next_line = lines[idx + 1].strip()
                 if next_line and next_line == next_line.upper() and len(next_line) >= 3:
@@ -232,7 +232,7 @@ def validate_source_file(file_path: str) -> SourceFileInfo:
 
 
 def resolve_data_path(filename: str = RAW_DATA_PATH) -> str:
-    """Resolve data file path against project root and standard directories."""
+    """Resolves data file path against project root and standard directories."""
     if os.path.exists(filename):
         return os.path.abspath(filename)
 
@@ -245,7 +245,7 @@ def resolve_data_path(filename: str = RAW_DATA_PATH) -> str:
 
 
 def clean_page_text(text: str) -> str:
-    """Clean extracted page text by removing recurring headers/footers and excess whitespace.
+    """Cleans extracted page text by removing recurring headers/footers and excess whitespace.
 
     Examples of footers in UTC handbook:
         '8 * STSV', 'STSV * 29', '0 * STSV'

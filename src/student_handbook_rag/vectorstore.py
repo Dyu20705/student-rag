@@ -32,11 +32,11 @@ logger = logging.getLogger(__name__)
 
 
 class IndexNotReadyError(RuntimeError):
-    """No complete, compatible index is available."""
+    """Signals that no complete, compatible index is available."""
 
 
 def _extract_retry_delay_seconds(message: str, default: float = 65.0) -> float:
-    """Parse provider retry delay seconds from an error message when present."""
+    """Parses provider retry delay seconds from an error message when present."""
     match = re.search(
         r"(?:retry in\s+|retryDelay['\":\s]+)(\d+(?:\.\d+)?)s", message, re.IGNORECASE
     )
@@ -46,7 +46,7 @@ def _extract_retry_delay_seconds(message: str, default: float = 65.0) -> float:
 
 
 def _add_documents_with_retry(db, batch, ids: list[str], *, max_retries: int = 5) -> None:
-    """Add a document batch to Chroma, retrying transient 429 rate-limit errors."""
+    """Adds a document batch to Chroma, retrying transient 429 rate-limit errors."""
     for attempt in range(max_retries + 1):
         try:
             db.add_documents(batch, ids=ids)
@@ -67,7 +67,7 @@ def _add_documents_with_retry(db, batch, ids: list[str], *, max_retries: int = 5
 
 
 def get_embedding_function(model: str | None = None) -> OllamaEmbeddings:
-    """Initialize local Ollama embedding model (default: qwen3-embedding:0.6b)."""
+    """Initializes the local Ollama embedding model (default: qwen3-embedding:0.6b)."""
     config.validate_config()
     resolved_model = config.EMBEDDING_MODEL if model is None else model
     return OllamaEmbeddings(
@@ -111,6 +111,7 @@ def read_manifest(
     chunk_overlap=CHUNK_OVERLAP,
     chunk_strategy=CHUNKING_STRATEGY,
 ):
+    """Reads and validates the active index manifest against current configuration."""
     path = _manifest_path(persist_dir, collection_name)
     try:
         manifest = json.loads(path.read_text(encoding="utf-8"))
@@ -159,7 +160,7 @@ def _open_index(
 
 
 def validate_source(manifest, data_path=RAW_DATA_PATH):
-    """Ensure displayed page references still refer to the indexed source bytes."""
+    """Ensures displayed page references still match the indexed source bytes."""
     try:
         digest = hashlib.sha256(Path(resolve_data_path(data_path)).read_bytes()).hexdigest()
         if digest != manifest["source_sha256"]:
@@ -217,7 +218,7 @@ def build_vector_store(
     load_only=False,
     chunk_strategy=CHUNKING_STRATEGY,
 ):
-    """Publish an immutable generation after every batch succeeds; preserve the old one.
+    """Publishes an immutable generation after every batch succeeds; preserves the old one.
 
     Readers never ingest. Failed generations are deleted, previous generations stay
     available for rollback. Existing unversioned indexes require explicit --force.
@@ -328,4 +329,5 @@ def build_vector_store(
 
 
 def similarity_search_with_scores(vector_db, query, k=3):
+    """Returns top-k documents with similarity scores from the vector store."""
     return vector_db.similarity_search_with_score(query, k=k)
